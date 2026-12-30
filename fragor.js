@@ -1,15 +1,15 @@
-// All clues and responses. Edit freely, the rest of the game follows along.
-// f = the clue shown on the board, s = the response, dd = true makes the tile a Daily Double.
-// Five clues per category, in the order 100, 200, 300, 400, 500.
+// Alla frågor och svar. Ändra fritt här, resten av spelet hänger med.
+// f = ledtråden, s = svaret (båda på engelska), dd = true gör rutan till Daily Double.
+// Fem frågor per kategori, i ordning 100, 200, 300, 400, 500.
 var QUIZ = {
-  titel: "New Year’s Jeopardy",
+  titel: "Nyårsjeopardy",
 
-  // Suggested team names (can be changed on the start screen)
-  lag: ["Team Bubbly", "Team Fireworks", "Team Midnight", "Team Resolution", "Team Miss Sophie", "Team Hangover"],
+  // Förslag på lagnamn (går att ändra på startskärmen)
+  lag: ["Lag Bubbel", "Lag Raketost", "Lag Tolvslaget", "Lag Nyårslöfte", "Lag Grevinnan", "Lag Betjänten"],
 
   kategorier: [
     {
-      namn: "Dictators",
+      namn: "Diktatorer",
       fragor: [
         { f: "As the story goes, he hit eleven holes-in-one the first time he ever played golf.",
           s: "Who is Kim Jong Il? (North Korea)" },
@@ -24,7 +24,7 @@ var QUIZ = {
       ]
     },
     {
-      namn: "The 2000s",
+      namn: "00-talet",
       fragor: [
         { f: "If your crush didn’t reply on this chat program, you could send a nudge and shake their whole window.",
           s: "What is MSN Messenger?" },
@@ -54,7 +54,7 @@ var QUIZ = {
       ]
     },
     {
-      namn: "Swedish Film Titles",
+      namn: "Svenska filmtitlar",
       fragor: [
         { f: "“Måndag hela veckan” (“Monday All Week”)",
           s: "What is Groundhog Day?" },
@@ -69,7 +69,7 @@ var QUIZ = {
       ]
     },
     {
-      namn: "IKEA or Place?",
+      namn: "IKEA eller plats?",
       fragor: [
         { f: "Two are Swedish towns and one is an IKEA product. Name the IKEA product: Trosa, Skubb or Hjo.",
           s: "What is Skubb? (storage boxes)" },
@@ -86,7 +86,7 @@ var QUIZ = {
   ],
 
   final: {
-    kategori: "New Year’s Eve on Swedish TV",
+    kategori: "Nyårsafton på tv",
     f: "Miss Sophie’s four guests who never show up in “Dinner for One” (“Grevinnan och betjänten”). Name at least two.",
     s: "Who are Sir Toby, Admiral von Schneider, Mr Pomeroy and Mr Winterbottom?"
   }
