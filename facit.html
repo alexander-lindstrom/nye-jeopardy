@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Facit till Nyårsjeopardy</title>
+<style>
+body { font: 17px/1.4 "Trebuchet MS", "Segoe UI", Roboto, sans-serif; color: #16231e; background: #fbf7ec; max-width: 42rem; margin: 0 auto; padding: 1rem 1rem 4rem; }
+h1 { font-size: 1.6rem; }
+h2 { font-size: 1.25rem; margin: 2rem 0 .3rem; }
+div.q { padding: .6rem 0; border-bottom: 1px solid #ddd3b8; break-inside: avoid; }
+strong { display: block; color: #17614a; font-size: 1.15rem; }
+@media print { body { background: #fff; font-size: 11pt; } }
+</style>
+</head>
+<body>
+<h1>Facit (bara för quizmastern)</h1>
+<div id="ut"></div>
+<script src="fragor.js"></script>
+<script>
+(function () {
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+  function row(p, q) { return '<div class="q">' + p + (q.dd ? " (Daily Double)" : "") + " " + esc(q.f) + "<strong>" + esc(q.s) + "</strong></div>"; }
+  var h = "";
+  QUIZ.kategorier.forEach(function (k) {
+    h += "<h2>" + esc(k.namn) + "</h2>";
+    k.fragor.forEach(function (q, i) { h += row((i + 1) * 100 + ".", q); });
+  });
+  h += "<h2>Final: " + esc(QUIZ.final.kategori) + "</h2>" + row("", QUIZ.final);
+  document.getElementById("ut").innerHTML = h;
+})();
+</script>
+</body>
+</html>

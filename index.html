@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Nyårsjeopardy</title>
+<style>
+/* 1rem = 1/90 av skärmhöjden (sätts i JS), så allt skalar likadant på alla tv-apparater.
+   Ingen grid, gap, clamp eller CSS-variabler: äldre tv-webbläsare saknar dem. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; background: #0c241d; }
+body { color: #f6edd6; font-family: "Trebuchet MS", "Segoe UI", Roboto, Helvetica, Arial, sans-serif; line-height: 1.2; }
+#app { position: absolute; top: 50%; left: 50%; width: 160rem; height: 90rem; margin: -45rem 0 0 -80rem; padding: 3rem 4rem; display: flex; flex-direction: column; }
+button, input { font: inherit; color: inherit; border: 0; outline: 0; }
+button { cursor: pointer; background: #1b4a3c; border-radius: .8rem; padding: 1.2rem 2.6rem; font-size: 3rem; font-weight: bold; }
+button:hover { background: #245f4d; }
+button:focus, input:focus { background: #f0c75e; color: #0c241d; box-shadow: 0 0 0 .5rem #f6edd6; }
+button.on { background: #f6edd6; color: #0c241d; }
+button.on:focus { background: #f0c75e; }
+h1 { font-size: 10rem; line-height: 1; color: #f0c75e; }
+
+/* Brädet */
+table { width: 100%; flex: 1 1 auto; table-layout: fixed; border-collapse: separate; border-spacing: .8rem; }
+th { height: 12rem; font-size: 3.4rem; line-height: 1.1; vertical-align: middle; padding: 0 .5rem; }
+td { height: 10.6rem; }
+td button { display: block; width: 100%; height: 10.6rem; padding: 0; font-size: 6rem; color: #f0c75e; }
+td button.used { background: transparent; color: #2b5a4b; font-weight: normal; }
+td button.used:focus { background: transparent; color: #2b5a4b; }
+
+/* Poängrad */
+.bar { display: flex; align-items: stretch; margin-top: 1rem; }
+.team { flex: 1 1 0; min-width: 0; margin: 0 .4rem; padding: 1rem 1.2rem; text-align: center; border-top: .4rem solid #1b4a3c; }
+.team.turn { border-top-color: #f0c75e; }
+.name { font-size: 2.6rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.score { font-size: 5rem; line-height: 1.1; font-weight: bold; }
+.neg { color: #f2937a; }
+.side { width: 17rem; margin-left: .8rem; }
+.side button { display: block; width: 100%; font-size: 2.4rem; padding: 1rem; margin-top: .8rem; }
+
+/* Fråga */
+.top { font-size: 3.2rem; color: #f0c75e; }
+.mid { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; text-align: center; padding: 0 6rem; }
+.q { font-weight: bold; line-height: 1.22; }
+.a { margin-top: 3rem; font-size: 5.6rem; font-weight: bold; color: #f0c75e; }
+.mid p { font-size: 3.6rem; margin-top: 2.4rem; }
+.act { text-align: center; margin-bottom: 1.6rem; }
+.act button { margin: 0 .8rem; }
+.marks { display: flex; margin-top: .8rem; }
+.marks button { flex: 1 1 0; margin: 0 .3rem; padding: 1rem 0; font-size: 2.6rem; }
+.marks button.on.bad { background: #f2937a; }
+.marks button.on:focus { background: #f0c75e; }
+.bet { display: flex; align-items: center; justify-content: center; margin-top: .8rem; }
+.bet button { padding: .6rem 0; width: 6rem; font-size: 3rem; }
+.bet span { min-width: 12rem; font-size: 3.4rem; font-weight: bold; }
+.big .bet { margin-top: 3rem; }
+.big .bet span { min-width: 24rem; font-size: 8rem; }
+.big .bet button { width: 10rem; padding: 1.2rem 0; font-size: 5rem; }
+
+/* Start */
+.row { margin-top: 3rem; font-size: 3rem; }
+.row button { margin: 0 .6rem; }
+.names { margin-top: 2rem; }
+.names input { width: 42rem; margin: .8rem; padding: 1.2rem 2rem; font-size: 3rem; text-align: center; background: #143a2f; border-radius: .8rem; }
+.names input:focus { background: #f6edd6; }
+
+/* Slut */
+.rank { margin-top: 3rem; font-size: 4rem; }
+.rank div { margin-top: 1rem; }
+.conf { position: fixed; top: -4rem; width: 1.4rem; height: 2.6rem; animation: fall 5s linear infinite; }
+@keyframes fall { to { transform: translateY(100rem) rotate(720deg); } }
+@media (prefers-reduced-motion: reduce) { .conf { display: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="fragor.js"></script>
+<script>
+// Skrivet i gammaldags JavaScript (ES5) med flit, för tv-webbläsarnas skull.
+(function () {
+  var KEY = "nyarsjeopardy-1";
+  var app = document.getElementById("app");
+  var S = load() || fresh(QUIZ.lag.slice(0, 3));
+  var sure = false;      // "Säker?" på Nytt spel
+  var changedAt = 0;     // skydd mot dubbelklick när skärmen byts
+
+  function fresh(teams) {
+    return { screen: "start", teams: teams, tiles: {}, cur: null, turn: 0, open: false, fbets: [], fmarks: [] };
+  }
+  function load() { try { return JSON.parse(localStorage.getItem(KEY)); } catch (e) { return null; } }
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+  function num(n) { return n < 0 ? "\u2212" + (-n) : String(n); }
+  function btn(act, label, cls, arg) {
+    return '<button data-act="' + act + '"' + (arg === undefined ? "" : ' data-arg="' + arg + '"') +
+      (cls ? ' class="' + cls + '"' : "") + ">" + label + "</button>";
+  }
+  function each(fn) { var out = ""; for (var i = 0; i < S.teams.length; i++) out += fn(i); return out; }
+
+  // --- Poäng räknas alltid om från markeringarna, så allt går att ångra ---
+  function points(id) { return (Number(id.split("-")[1]) + 1) * 100; }
+  function question(id) { var p = id.split("-"); return QUIZ.kategorier[p[0]].fragor[p[1]]; }
+  function boardScore(i) {
+    var sum = 0;
+    for (var id in S.tiles) {
+      var t = S.tiles[id];
+      sum += (t.marks[i] || 0) * (t.bet || points(id));
+    }
+    return sum;
+  }
+  function score(i) { return boardScore(i) + (S.fmarks[i] || 0) * (S.fbets[i] || 0); }
+  function maxBet(i) { return Math.max(boardScore(i), 500); }
+  function ddMax() {
+    var t = S.tiles[S.cur], keep = t.marks, m;
+    t.marks = []; m = maxBet(t.team); t.marks = keep;
+    return m;
+  }
+  function played() { var n = 0; for (var id in S.tiles) if (S.tiles[id].done) n++; return n; }
+  function total() { var n = 0; for (var c = 0; c < QUIZ.kategorier.length; c++) n += QUIZ.kategorier[c].fragor.length; return n; }
+
+  // --- Skärmar ---
+  function teamBox(i, extra) {
+    var p = score(i);
+    return '<div class="team' + (S.screen === "board" && S.turn === i ? " turn" : "") + '"><div class="name">' + esc(S.teams[i]) +
+      '</div><div class="score' + (p < 0 ? " neg" : "") + '">' + num(p) + "</div>" + (extra || "") + "</div>";
+  }
+  function markBtns(i, m) {
+    return '<div class="marks">' + btn("good", "Rätt", m === 1 ? "on" : "", i) + btn("bad", "Fel", m === -1 ? "on bad" : "", i) + "</div>";
+  }
+  function qText(t) {
+    var size = t.length < 60 ? 7 : t.length < 120 ? 5.8 : 5;
+    return '<div class="q" style="font-size:' + size + 'rem">' + esc(t) + "</div>";
+  }
+
+  var screens = {
+    start: function () {
+      var h = '<div class="mid"><h1>' + esc(QUIZ.titel) + "</h1>";
+      if (played() || S.fmarks.length) {
+        return h + "<p>Ett spel är igång: " + played() + " av " + total() + ' frågor är spelade.</p><div class="row">' +
+          btn("board", "Fortsätt") + btn("reset", sure ? "Säker? Tryck igen" : "Nytt spel") + "</div></div>";
+      }
+      h += '<div class="row">Antal lag ';
+      for (var n = 2; n <= 6; n++) h += btn("count", n, S.teams.length === n ? "on" : "", n);
+      h += '</div><div class="names">' + each(function (i) {
+        return '<input data-name="' + i + '" maxlength="18" value="' + esc(S.teams[i]) + '">';
+      });
+      return h + '</div><div class="row">' + btn("board", "Starta") + "</div></div>";
+    },
+
+    board: function () {
+      var h = "<table><tr>", c, r, K = QUIZ.kategorier;
+      for (c = 0; c < K.length; c++) h += "<th>" + esc(K[c].namn) + "</th>";
+      h += "</tr>";
+      for (r = 0; r < 5; r++) {
+        h += "<tr>";
+        for (c = 0; c < K.length; c++) {
+          var id = c + "-" + r;
+          h += "<td>" + btn("tile", points(id), S.tiles[id] && S.tiles[id].done ? "used" : "", id) + "</td>";
+        }
+        h += "</tr>";
+      }
+      return h + '</table><div class="bar">' + each(function (i) { return teamBox(i); }) +
+        '<div class="side">' + btn("final", "Final") + btn("start", "Meny") + "</div></div>";
+    },
+
+    dd: function () {
+      var t = S.tiles[S.cur];
+      return '<div class="mid big"><h1>Daily Double!</h1><p>Vilket lag valde rutan, och hur mycket satsar ni?</p><div class="row">' +
+        each(function (i) { return btn("ddteam", esc(S.teams[i]), t.team === i ? "on" : "", i); }) +
+        '</div><div class="bet">' + btn("ddbet", "\u2212", "", -100) + "<span>" + t.bet + "</span>" + btn("ddbet", "+", "", 100) +
+        '</div><p>Högst ' + ddMax() + '</p><div class="row">' + btn("ddgo", "Visa frågan") + btn("board", "Till brädet") + "</div></div>";
+    },
+
+    q: function () {
+      var t = S.tiles[S.cur], Q = question(S.cur), dd = t.team !== undefined;
+      return '<div class="top">' + esc(QUIZ.kategorier[S.cur.split("-")[0]].namn) + " " + (t.bet || points(S.cur)) + '</div><div class="mid">' +
+        qText(Q.f) + (S.open ? '<div class="a">' + esc(Q.s) + "</div>" : "") + '</div><div class="act">' +
+        (S.open ? "" : btn("show", "Visa svar")) + btn("board", "Till brädet") + '</div><div class="bar">' +
+        each(function (i) { return teamBox(i, dd && t.team !== i ? "" : markBtns(i, t.marks[i])); }) + "</div>";
+    },
+
+    fbet: function () {
+      return '<div class="mid"><h1>Final</h1><div class="a">' + esc(QUIZ.final.kategori) +
+        "</div><p>Skriv ner er insats i hemlighet. Ni får satsa så många poäng ni har, eller upp till 500 om ni har mindre.</p></div>" +
+        '<div class="act">' + btn("fgo", "Visa frågan") + btn("board", "Till brädet") + '</div><div class="bar">' +
+        each(function (i) { return teamBox(i); }) + "</div>";
+    },
+
+    fq: function () {
+      return '<div class="top">Final: ' + esc(QUIZ.final.kategori) + '</div><div class="mid">' + qText(QUIZ.final.f) +
+        (S.open ? '<div class="a">' + esc(QUIZ.final.s) + "</div>" : "<p>Skriv ner svaret. Ingen buzzer den här gången.</p>") +
+        '</div><div class="act">' + (S.open ? btn("end", "Visa vinnaren") : btn("show", "Visa svar")) + btn("board", "Till brädet") +
+        '</div><div class="bar">' + each(function (i) {
+          return teamBox(i, S.open ? '<div class="bet">' + btn("fdown", "\u2212", "", i) + "<span>" + (S.fbets[i] || 0) + "</span>" +
+            btn("fup", "+", "", i) + "</div>" + markBtns(i, S.fmarks[i]) : "");
+        }) + "</div>";
+    },
+
+    end: function () {
+      var order = [], i, h, colors = ["#f0c75e", "#f6edd6", "#f2937a", "#4fa287"];
+      for (i = 0; i < S.teams.length; i++) order.push(i);
+      order.sort(function (a, b) { return score(b) - score(a); });
+      var winners = [];
+      for (i = 0; i < order.length; i++) if (score(order[i]) === score(order[0])) winners.push(esc(S.teams[order[i]]));
+      h = '<div class="mid"><p>' + (winners.length > 1 ? "Delad seger" : "Vinnare") + "</p><h1>" + winners.join(" & ") + '</h1><div class="rank">';
+      for (i = 0; i < order.length; i++) h += "<div>" + esc(S.teams[order[i]]) + " " + num(score(order[i])) + "</div>";
+      h += '</div><p>Gott nytt år!</p></div><div class="act">' + btn("back", "Tillbaka") + btn("start", "Meny") + "</div>";
+      for (i = 0; i < 36; i++) {
+        h += '<i class="conf" style="left:' + (i * 2.8) + "%;background:" + colors[i % 4] + ";animation-delay:-" + ((i * 37) % 50) / 10 + 's"></i>';
+      }
+      return h;
+    }
+  };
+
+  // --- Knappar ---
+  function go(screen) { S.screen = screen; changedAt = Date.now(); sure = false; }
+  function mark(i, v) {
+    var m = S.screen === "fq" ? S.fmarks : S.tiles[S.cur].marks;
+    m[i] = m[i] === v ? 0 : v;
+    if (S.screen === "q" && m[i] === 1) { S.turn = i; S.open = true; S.tiles[S.cur].done = true; }
+  }
+  function stepFinal(i, d) {
+    // Går runt: minus från 0 hoppar till max, så stora insatser går snabbt
+    var max = maxBet(i), b = (S.fbets[i] || 0) + d;
+    S.fbets[i] = b < 0 ? max : b > max ? 0 : b;
+  }
+  var acts = {
+    count: function (n) {
+      n = Number(n);
+      while (S.teams.length < n) S.teams.push(QUIZ.lag[S.teams.length] || "Lag " + (S.teams.length + 1));
+      S.teams.length = n; S.turn = 0;
+    },
+    start: function () { go("start"); },
+    reset: function () { if (sure) { S = fresh(S.teams); go("start"); } else sure = true; },
+    board: function () {
+      if ((S.screen === "q") && S.cur) S.tiles[S.cur].done = true;
+      go("board");
+    },
+    tile: function (id) {
+      var t = S.tiles[id];
+      S.cur = id;
+      S.open = !!(t && t.done);
+      if (!t) t = S.tiles[id] = { marks: [], done: false };
+      if (question(id).dd && !t.done) {
+        if (t.team === undefined) { t.team = S.turn; t.bet = points(id); }
+        go("dd");
+      } else go("q");
+    },
+    ddteam: function (i) { var t = S.tiles[S.cur]; t.team = Number(i); t.bet = Math.min(t.bet, ddMax()); },
+    ddbet: function (d) {
+      var t = S.tiles[S.cur], max = ddMax(), b = t.bet + Number(d);
+      t.bet = b < 100 ? max : b > max ? 100 : b;
+    },
+    ddgo: function () { go("q"); },
+    show: function () { S.open = true; if (S.screen === "q") S.tiles[S.cur].done = true; },
+    good: function (i) { mark(Number(i), 1); },
+    bad: function (i) { mark(Number(i), -1); },
+    final: function () { S.open = false; go("fbet"); },
+    fgo: function () { S.open = S.fmarks.length > 0; go("fq"); },
+    fdown: function (i) { stepFinal(Number(i), -100); },
+    fup: function (i) { stepFinal(Number(i), 100); },
+    end: function () { go("end"); },
+    back: function () { S.open = true; go("fq"); }
+  };
+
+  function find(sel) { return app.querySelector(sel); }
+  function render(act, arg) {
+    var before = render.last;
+    app.innerHTML = screens[S.screen]();
+    render.last = S.screen;
+    save();
+    // Behåll fokus på samma knapp, annars välj en vettig startpunkt
+    var el = null;
+    if (before === S.screen && act) el = find('[data-act="' + act + '"]' + (arg === null ? "" : '[data-arg="' + arg + '"]'));
+    if (!el && S.screen === "board") el = played() === total() ? find('[data-act="final"]') : S.cur && find('[data-arg="' + S.cur + '"]');
+    if (!el && S.screen === "start") el = find('[data-act="board"]');
+    if (!el) el = find(".act button") || find("button");
+    if (el) el.focus();
+  }
+
+  app.addEventListener("click", function (e) {
+    var el = e.target;
+    while (el && el !== app && !el.getAttribute("data-act")) el = el.parentNode;
+    if (!el || el === app || Date.now() - changedAt < 500) return;
+    var act = el.getAttribute("data-act"), arg = el.getAttribute("data-arg");
+    acts[act](arg);
+    render(act, arg);
+  });
+  app.addEventListener("input", function (e) {
+    var i = e.target.getAttribute("data-name");
+    if (i !== null) { S.teams[i] = e.target.value; save(); }
+  });
+
+  // --- Fjärrkontroll: pilarna flyttar till närmaste knapp, OK trycker ---
+  document.addEventListener("keydown", function (e) {
+    var k = e.keyCode, cur = document.activeElement;
+    if (k === 27 && S.screen !== "start") { acts.board(); render(); return; }
+    if (k < 37 || k > 40) return;
+    var typing = cur && cur.tagName === "INPUT";
+    if (typing && (k === 37 || k === 39)) return;
+    e.preventDefault();
+    var all = app.querySelectorAll("button, input"), best = null, bestD = Infinity;
+    if (!cur || !app.contains(cur)) { if (all[0]) all[0].focus(); return; }
+    var a = cur.getBoundingClientRect(), vert = k === 38 || k === 40, sign = k === 37 || k === 38 ? -1 : 1;
+    for (var i = 0; i < all.length; i++) {
+      if (all[i] === cur) continue;
+      var b = all[i].getBoundingClientRect();
+      var along = vert ? (b.top + b.bottom - a.top - a.bottom) / 2 : (b.left + b.right - a.left - a.right) / 2;
+      if (along * sign < 2) continue;
+      // Sidledes avstånd: 0 om knapparna överlappar
+      var off = vert ? Math.max(0, b.left - a.right, a.left - b.right) : Math.max(0, b.top - a.bottom, a.top - b.bottom);
+      if (!vert && off > 0) continue;
+      var centre = vert ? Math.abs(b.left + b.right - a.left - a.right) / 2 : 0;
+      var d = Math.abs(along) + off * 2 + centre * 0.1;
+      if (d < bestD) { bestD = d; best = all[i]; }
+    }
+    if (best) best.focus();
+  });
+
+  function fit() {
+    document.documentElement.style.fontSize = Math.min(window.innerWidth / 160, window.innerHeight / 90) + "px";
+  }
+  window.addEventListener("resize", fit);
+  fit();
+  render();
+})();
+</script>
+</body>
+</html>
