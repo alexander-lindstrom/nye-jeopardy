@@ -1,93 +1,93 @@
-// Alla frågor och svar. Ändra fritt här, resten av spelet hänger med.
-// f = fråga, s = svar, dd = true gör rutan till Daily Double.
-// Fem frågor per kategori, i ordning 100, 200, 300, 400, 500.
+// All clues and responses. Edit freely, the rest of the game follows along.
+// f = the clue shown on the board, s = the response, dd = true makes the tile a Daily Double.
+// Five clues per category, in the order 100, 200, 300, 400, 500.
 var QUIZ = {
-  titel: "Nyårsjeopardy",
+  titel: "New Year’s Jeopardy",
 
-  // Förslag på lagnamn (går att ändra på startskärmen)
-  lag: ["Lag Bubbel", "Lag Raketost", "Lag Tolvslaget", "Lag Nyårslöfte", "Lag Grevinnan", "Lag Betjänten"],
+  // Suggested team names (can be changed on the start screen)
+  lag: ["Team Bubbly", "Team Fireworks", "Team Midnight", "Team Resolution", "Team Miss Sophie", "Team Hangover"],
 
   kategorier: [
     {
-      namn: "Diktatorer",
+      namn: "Dictators",
       fragor: [
-        { f: "Han sökte in på konstakademin i Wien två gånger och fick nej båda gångerna. Vem?",
-          s: "Adolf Hitler" },
-        { f: "Enligt hans egen kontraspionagechef försökte CIA mörda honom 638 gånger, bland annat med en exploderande cigarr. Vem?",
-          s: "Fidel Castro" },
-        { f: "Vilken diktator gav sig själv titeln ”Herre över alla jordens djur och havens fiskar”?",
-          s: "Idi Amin (Uganda)" },
-        { f: "1974 vann ABBA Eurovision. Portugals bidrag kom delat sist, men några veckor senare spelades låten på radio som hemlig signal. För vad?",
-          s: "Militärkuppen som störtade diktaturen (Nejlikerevolutionen)" },
-        { f: "Vilken diktator fyllde ett land ungefär lika stort som Småland med över 170 000 betongbunkrar?",
-          s: "Enver Hoxha (Albanien)" }
+        { f: "As the story goes, he hit eleven holes-in-one the first time he ever played golf.",
+          s: "Who is Kim Jong Il? (North Korea)" },
+        { f: "His own counterintelligence chief counted 638 CIA plots to kill him, including an exploding cigar.",
+          s: "Who is Fidel Castro? (Cuba)" },
+        { f: "He gave himself the title “Lord of All the Beasts of the Earth and Fishes of the Seas”.",
+          s: "Who is Idi Amin? (Uganda)" },
+        { f: "As the story goes, he had all black dogs shot after hearing that a rival had turned into one.",
+          s: "Who is François “Papa Doc” Duvalier? (Haiti)" },
+        { f: "He covered a country roughly the size of Belgium with more than 170,000 concrete bunkers.",
+          s: "Who is Enver Hoxha? (Albania)" }
       ]
     },
     {
-      namn: "00-talet",
+      namn: "The 2000s",
       fragor: [
-        { f: "På vilken svensk sajt hängde halva högstadiet i varandras gästböcker i början av 00-talet?",
-          s: "Lunarstorm" },
-        { f: "Fyll i Basshunters låttitel från 2006: ”Vi sitter i Ventrilo och …”",
-          s: "”… spelar DotA”" },
-        { f: "Den 31 maj 2006 beslagtog 50 svenska poliser servrar i en razzia. Vilken sajt var de ute efter? Den var igång igen efter tre dagar.",
-          s: "The Pirate Bay" },
-        { f: "Vem vann första säsongen av svenska Idol, 2004? (Nej, inte Darin.)",
-          s: "Daniel Lindström" },
-        { f: "2003 folkomröstade Sverige om euron. Hur många procent röstade nej? Rätt inom 2 procentenheter.",
-          s: "55,9 procent" }
+        { f: "If your crush didn’t reply on this chat program, you could send a nudge and shake their whole window.",
+          s: "What is MSN Messenger?" },
+        { f: "This Swedish-made ringtone star, in a helmet and no trousers, beat Coldplay to number one in the UK in 2005.",
+          s: "Who is Crazy Frog?" },
+        { f: "Before Facebook, Swedish teenagers signed each other’s guestbooks on this site.",
+          s: "What is Lunarstorm?" },
+        { f: "Fifty Swedish police officers raided this site’s servers on 31 May 2006. It was back online three days later.",
+          s: "What is The Pirate Bay?" },
+        { f: "He won the first season of Swedish Idol in 2004. And no, it wasn’t Darin.",
+          s: "Who is Daniel Lindström?" }
       ]
     },
     {
       namn: "2026",
       fragor: [
-        { f: "Hur gammal fyllde kungen den 30 april?",
-          s: "80 år" },
-        { f: "Vilka två lag möttes i VM-finalen i fotboll i somras, och vilka vann?",
-          s: "Spanien slog Argentina med 1–0" },
-        { f: "Sverige kom på 20:e plats i Eurovision i Wien. Vilket land vann?",
-          s: "Bulgarien (Dara med ”Bangaranga”)" },
-        { f: "”Mogga” är med på Språkrådets nyordslista 2026. Vad betyder det?",
-          s: "Att överglänsa eller utklassa någon" },
-        { f: "Hur många dagar tog det från valdagen till att riksdagen valde en statsminister? Rätt inom 5 dagar.",
-          s: "78 dagar (13 september till 30 november)" }
+        { f: "The age Sweden’s king turned on 30 April.",
+          s: "What is 80?" },
+        { f: "Collins Dictionary’s word of the year. It means completely outshining someone.",
+          s: "What is mogging? (“mogga” in Swedish)" },
+        { f: "Moments after winning Olympic bronze, Norwegian biathlete Sturla Holm Lægreid confessed to this on live TV.",
+          s: "What is cheating on his girlfriend?" },
+        { f: "In April, the crew of Artemis II travelled farther from Earth than anyone before them, beating the record set by this 1970 mission.",
+          s: "What is Apollo 13?" },
+        { f: "The number of days between Sweden’s election and parliament electing a prime minister. Within 5 counts.",
+          s: "What is 78? (13 September to 30 November)" }
       ]
     },
     {
-      namn: "Svenska filmtitlar",
+      namn: "Swedish Film Titles",
       fragor: [
-        { f: "”Hajen”. Vad heter filmen i original?",
-          s: "Jaws" },
-        { f: "”Nyckeln till frihet”. Vad heter filmen i original?",
-          s: "The Shawshank Redemption" },
-        { f: "”Måndag hela veckan”. Vad heter filmen i original?",
-          s: "Groundhog Day", dd: true },
-        { f: "”Titta vi flyger”. Vad heter filmen i original?",
-          s: "Airplane!" },
-        { f: "”Lida”. Vad heter filmen i original?",
-          s: "Misery" }
+        { f: "“Måndag hela veckan” (“Monday All Week”)",
+          s: "What is Groundhog Day?" },
+        { f: "“Titta vi flyger” (“Look, We’re Flying”)",
+          s: "What is Airplane!?" },
+        { f: "“Det våras för rymden” (“Springtime for Space”)",
+          s: "What is Spaceballs?", dd: true },
+        { f: "“Ett päron till farsa!” (“A Pear for a Dad!”)",
+          s: "What is National Lampoon’s Vacation?" },
+        { f: "“Polis ger servitris två miljoner i dricks” (“Cop Tips Waitress Two Million”), starring Nicolas Cage",
+          s: "What is It Could Happen to You?" }
       ]
     },
     {
-      namn: "IKEA eller ort?",
+      namn: "IKEA or Place?",
       fragor: [
-        { f: "Alla tre är IKEA-soffor, men vilken är också en kommun i Skåne: Ektorp, Klippan eller Söderhamn?",
-          s: "Klippan" },
-        { f: "Två är svenska orter och en är en papperskorg från IKEA. Vilken är papperskorgen: Sexdrega, Fniss eller Kräklingbo?",
-          s: "Fniss" },
-        { f: "Bolmen är en toalettborste på IKEA. Vad är Bolmen på riktigt?",
-          s: "En sjö i Småland" },
-        { f: "Hyllan Kallax delar namn med en riktig ort som ligger vid en flygplats. Utanför vilken stad?",
-          s: "Luleå" },
-        { f: "Vad står alla fyra bokstäverna i IKEA för?",
-          s: "Ingvar Kamprad Elmtaryd Agunnaryd (gården och byn)" }
+        { f: "Two are Swedish towns and one is an IKEA product. Name the IKEA product: Trosa, Skubb or Hjo.",
+          s: "What is Skubb? (storage boxes)" },
+        { f: "Two are IKEA products and one is a Swedish town. Name the town: Glis, Grums or Knagglig.",
+          s: "What is Grums? (in Värmland)" },
+        { f: "Two are Swedish villages and one is an IKEA product. Name the IKEA product: Sexdrega, Fniss or Kräklingbo.",
+          s: "What is Fniss? (a wastebasket)" },
+        { f: "This one is both: an IKEA shelf and a real village next to Luleå’s airport.",
+          s: "What is Kallax?" },
+        { f: "Bolmen is also both. Name the IKEA product and the type of place.",
+          s: "What are a toilet brush and a lake? (in Småland)" }
       ]
     }
   ],
 
   final: {
-    kategori: "Nyårsafton på tv",
-    f: "I ”Grevinnan och betjänten” har Miss Sophie bjudit fyra gäster som aldrig dyker upp. Skriv ner minst två av dem.",
-    s: "Sir Toby, amiral von Schneider, Mr Pomeroy och Mr Winterbottom"
+    kategori: "New Year’s Eve on Swedish TV",
+    f: "Miss Sophie’s four guests who never show up in “Dinner for One” (“Grevinnan och betjänten”). Name at least two.",
+    s: "Who are Sir Toby, Admiral von Schneider, Mr Pomeroy and Mr Winterbottom?"
   }
 };
