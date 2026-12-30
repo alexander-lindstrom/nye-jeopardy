@@ -74,11 +74,11 @@ td button.used:focus { background: transparent; color: #2b5a4b; }
 </head>
 <body>
 <div id="app"></div>
-<script src="fragor.js"></script>
+<script>/* Hämta alltid senaste frågorna, aldrig en sparad gammal kopia */ document.write("<script src=\"fragor.js?" + new Date().getTime() + "\"><\/script>");</script>
 <script>
 // Skrivet i gammaldags JavaScript (ES5) med flit, för tv-webbläsarnas skull.
 (function () {
-  var KEY = "nyarsjeopardy-3";
+  var KEY = "nyarsjeopardy-4";
   var app = document.getElementById("app");
   var S = load() || fresh(QUIZ.lag.slice(0, 3));
   var sure = false;      // "Säker?" på Nytt spel

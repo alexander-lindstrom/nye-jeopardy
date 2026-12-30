@@ -17,7 +17,7 @@ strong { display: block; color: #17614a; font-size: 1.15rem; }
 <body>
 <h1>Facit (bara för quizmastern)</h1>
 <div id="ut"></div>
-<script src="fragor.js"></script>
+<script>/* Hämta alltid senaste frågorna, aldrig en sparad gammal kopia */ document.write("<script src=\"fragor.js?" + new Date().getTime() + "\"><\/script>");</script>
 <script>
 (function () {
   function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
