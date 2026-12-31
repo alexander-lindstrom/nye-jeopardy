@@ -87,23 +87,23 @@ var QUIZ = {
       namn: "Svenska filmtitlar",
       fragor: [
         {
-          f: "“Måndag hela veckan” (“Monday All Week”)",
+          f: "“Måndag hela veckan”",
           s: "What is Groundhog Day?"
         },
         {
-          f: "“Snuten i Hollywood” (“The Cop in Hollywood”)",
+          f: "“Snuten i Hollywood”",
           s: "What is Beverly Hills Cop?"
         },
         {
-          f: "“Det våras för rymden” (“Springtime for Space”)",
+          f: "“Det våras för rymden”",
           s: "What is Spaceballs?", dd: true
         },
         {
-          f: "“Släkten är värst” (“Relatives Are the Worst”), a comedy from 2000",
+          f: "“Släkten är värst”, a comedy from 2000",
           s: "What is Meet the Parents?"
         },
         {
-          f: "“Dumpad” (“Dumped”), a comedy from 2008",
+          f: "“Dumpad”, a comedy from 2008",
           s: "What is Forgetting Sarah Marshall?"
         }
       ]
@@ -112,7 +112,7 @@ var QUIZ = {
       namn: "Nya ord",
       fragor: [
         {
-          f: "“Sträcktitta” (“stretch-watch”) is the Swedish word for doing this with a TV series.",
+          f: "“Sträcktitta” is the Swedish word for doing this with a TV series.",
           s: "What is binge-watching?"
         },
         {
@@ -120,11 +120,11 @@ var QUIZ = {
           s: "What is mogging? (“mogga” in Swedish)"
         },
         {
-          f: "“Himlaglim” (“sky gleam”) sounds romantic, but it’s really a form of this, seen above big cities.",
+          f: "“Himlaglim” sounds romantic, but it’s really a form of this, seen above big cities.",
           s: "What is light pollution?"
         },
         {
-          f: "“Spökvatten” (“ghost water”) is drinking water turned cloudy by a splash of this.",
+          f: "“Spökvatten” is drinking water turned cloudy by a splash of this.",
           s: "What is milk?"
         },
         {
